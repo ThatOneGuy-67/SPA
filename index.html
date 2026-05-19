@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>SPA Router</title>
+  <style>
+    body { font-family: Arial; margin: 0; }
+    nav {
+      padding: 10px;
+      background: #222;
+    }
+    nav a {
+      color: white;
+      margin-right: 10px;
+      text-decoration: none;
+    }
+    #app {
+      padding: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="#/">Home</a>
+  <a href="#/games">Games</a>
+  <a href="#/music">Music</a>
+  <a href="#/settings">Settings</a>
+  <a href="#/google">Google</a>
+</nav>
+
+<div id="app">Loading...</div>
+
+<script>
+const routes = {
+  "/": {
+    type: "html",
+    src: "pages/home.html"
+  },
+
+  "/games": {
+    type: "html",
+    src: "pages/games.html"
+  },
+
+  "/music": {
+    type: "html",
+    src: "pages/music.html"
+  },
+
+  "/settings": {
+    type: "html",
+    src: "pages/settings.html"
+  },
+
+  // external link example
+  "/google": {
+    type: "external",
+    url: "https://google.com"
+  },
+
+  // optional inline fallback route style (you can mix)
+  "/about": {
+    type: "inline",
+    render: () => `
+      <h1>About Page</h1>
+      <p>This is an inline route (no file needed).</p>
+    `
+  }
+};
+
+function getRoute() {
+  return location.hash.replace("#", "") || "/";
+}
+
+async function render() {
+  const route = getRoute();
+  const page = routes[route];
+  const app = document.getElementById("app");
+
+  // 404
+  if (!page) {
+    app.innerHTML = "<h1>404 - Page Not Found</h1>";
+    return;
+  }
+
+  // external redirect
+  if (page.type === "external") {
+    window.location.href = page.url;
+    return;
+  }
+
+  // inline render
+  if (page.type === "inline") {
+    app.innerHTML = page.render();
+    return;
+  }
+
+  // HTML file load
+  if (page.type === "html") {
+    try {
+      const res = await fetch(page.src);
+      app.innerHTML = await res.text();
+    } catch (err) {
+      app.innerHTML = "<h1>Error loading page</h1>";
+    }
+  }
+}
+
+window.addEventListener("hashchange", render);
+window.addEventListener("load", render);
+</script>
+
+</body>
+</html>
